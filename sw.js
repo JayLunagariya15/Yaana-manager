@@ -1,5 +1,5 @@
 /* Offline support: keep the app's files on the phone. Network first, saved copy when offline. */
-const CACHE = 'yaana-v32';
+const CACHE = 'yaana-v33';
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './skins.css', './fonts/fonts.css',
   './fonts/bricolage-grotesque-latin-400-normal.woff2', './fonts/bricolage-grotesque-latin-500-normal.woff2', './fonts/bricolage-grotesque-latin-600-normal.woff2', './fonts/bricolage-grotesque-latin-700-normal.woff2', './fonts/bricolage-grotesque-latin-800-normal.woff2', './fonts/bricolage-grotesque-latin-ext-400-normal.woff2', './fonts/bricolage-grotesque-latin-ext-500-normal.woff2', './fonts/bricolage-grotesque-latin-ext-600-normal.woff2', './fonts/bricolage-grotesque-latin-ext-700-normal.woff2', './fonts/bricolage-grotesque-latin-ext-800-normal.woff2', './fonts/hind-vadodara-gujarati-400-normal.woff2', './fonts/hind-vadodara-gujarati-500-normal.woff2', './fonts/hind-vadodara-gujarati-600-normal.woff2',
   './js/config.js', './js/core.js', './js/calc.js', './js/ui.js', './js/screens.js', './js/forms.js', './js/settings.js', './js/reports.js', './js/google.js', './js/demo.js', './js/boot.js', './vendor/xlsx.full.min.js'];

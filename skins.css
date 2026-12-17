@@ -116,7 +116,7 @@ body:not(.isform) .bar{bottom:calc(66px + env(safe-area-inset-bottom));padding-b
 .fl{display:flex;flex-direction:column;gap:6px}
 .fl>label,.fl>.lb{font-weight:600;font-size:14.5px;color:var(--ink)}
 .fl .hint{font-size:13.5px;color:var(--mute)}
-input.in,select.in,textarea.in{min-height:50px;border:1.5px solid var(--line2);border-radius:12px;background:var(--card);padding:0 12px;width:100%;font-size:16.5px}
+input.in,select.in,textarea.in,button.in{min-height:50px;border:1.5px solid var(--line2);border-radius:12px;background:var(--card);padding:0 12px;width:100%;font-size:16.5px}
 textarea.in{padding:10px 12px;min-height:80px}
 input.in.big{font:800 26px "Bricolage Grotesque",sans-serif;min-height:62px}
 .in:focus{border-color:var(--sf);outline:none;box-shadow:0 0 0 3px var(--pill)}
@@ -182,8 +182,9 @@ details.help summary::after{content:"+";font-size:20px;color:var(--mute);line-he
 details.help[open] summary::after{content:"−"}
 details.help p{margin:0;padding:0 16px 14px;line-height:1.55}
 /* bottom-sheet picker (replaces phone dropdowns) */
-.pk-f{min-height:54px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;padding-top:6px;padding-bottom:6px;font:inherit;color:var(--ink)}
-.pk-f .pk-tx b{font-weight:600}.pk-f .pk-tx b.ph{color:var(--mute);font-weight:500}
+.pk-f{min-height:50px;display:flex;appearance:none;-webkit-appearance:none;outline:none;font-size:16.5px;align-items:center;gap:12px;text-align:left;cursor:pointer;padding-top:6px;padding-bottom:6px;font:inherit;color:var(--ink)}
+.pk-f .pk-tx b{font-weight:500}.pk-f .pk-tx b.ph{color:var(--mute);font-weight:400}
+.pk-f:focus:not(:focus-visible){border-color:var(--line2);box-shadow:none}.pk-f:active{border-color:var(--sf)}
 .pk-tx{flex:1;min-width:0;display:flex;flex-direction:column}.pk-tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pk-tx small{font-size:13px;color:var(--mute);font-weight:500}.pk-tx small.bad{color:var(--bad);font-weight:600}
 .pk-chev{width:20px;height:20px;color:var(--mute)}
