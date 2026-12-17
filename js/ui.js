@@ -42,19 +42,11 @@ A.SKINS = [
   { id: 'heritage', name: 'Heritage', note: 'Indigo and saffron, Martel numbers, Gujarati labels under English.', c: ['#24305E', '#E2952B', '#9E3B2F', '#EEF0F5', '#fff'], font: 'Martel' },
 ];
 A.PALETTES = [
-  { id: 'emerald', g: 'Professional', name: 'Graphite and emerald', note: 'Calm and modern, like a private bank app', c: ['#1F2A2E', '#0F7A62', '#8FD3BF', '#F3F5F4'] },
-  { id: 'oxblood', g: 'Professional', name: 'Oxblood and champagne', note: 'Rich and established, like a family firm', c: ['#4A1C25', '#B8955A', '#E5CFA5', '#F5F2EE'] },
-  { id: 'tealplum', g: 'Professional', name: 'Deep teal and plum', note: 'Fresh, distinctive and still serious', c: ['#123D3D', '#7A3B69', '#9CCFC4', '#EEF1EF'] },
-  { id: 'aubergine', g: 'Professional', name: 'Aubergine and sage', note: 'Quietly premium, easy on the eyes', c: ['#33253A', '#4D7A63', '#CBB8D6', '#F4F2F5'] },
-  { id: 'heritage', g: 'Original', name: 'Indigo and saffron', note: 'The original Heritage look', c: ['#24305E', '#E2952B', '#EEF0F5'] },
-  { id: 'patola', g: 'Indian craft', name: 'Patola', note: 'Patan silk: mulberry, emerald and gold, with ikat diamonds', c: ['#5C1A45', '#1B7F5C', '#E3B94A', '#F8F1F4'] },
-  { id: 'kanjivaram', g: 'Indian craft', name: 'Kanjivaram', note: 'Temple silk: maroon, zari gold and peacock green', c: ['#5A1220', '#D4AF5A', '#0F5A52', '#F7F2E8'] },
-  { id: 'phoolpatti', g: 'Indian craft', name: 'Phool Patti', note: 'Truck art: ink green, rani pink and pista, with bunting', c: ['#10261F', '#C92A63', '#B4E07A', '#F3F7EF'] },
-  { id: 'mehndi', g: 'Indian craft', name: 'Mehndi', note: 'Henna olive, deep henna and sandalwood, with dotted vines', c: ['#45502A', '#8A2E2E', '#E8CFA0', '#F3F1E6'] },
+  { id: 'emerald', name: 'Graphite and emerald', c: ['#1F2A2E', '#0F7A62', '#8FD3BF', '#F3F5F4'] },
 ];
 A.applyTheme = () => {
   const t = A.S.settings.theme, r = document.documentElement; t.skin = 'heritage'; if (t.gu == null) t.gu = true;
-  if (!A.PALETTES.some(p => p.id === t.pal)) t.pal = 'emerald';
+  t.pal = 'emerald'; // the app has one colour theme
   r.setAttribute('data-skin', 'heritage'); r.setAttribute('data-pal', t.pal); r.style.removeProperty('--ac'); r.style.removeProperty('--acInk');
   if (t.mode === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t.mode);
   r.setAttribute('data-size', t.size);
@@ -91,8 +83,8 @@ A.accents = ['#0b5d63', '#1f4e79', '#2f6fd6', '#6b3fa0', '#b42318', '#c8371e', '
 
 /* ---------- toast / modal ---------- */
 let tT; A.toast = (m) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tT); tT = setTimeout(() => t.style.display = 'none', 2600); };
-A.modal = (html, onMount) => { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); A.addGu($('#sheet')); if (onMount) onMount($('#sheet')); };
-A.closeModal = () => { $('#modal').classList.remove('on'); $('#sheet').innerHTML = ''; };
+A.modal = (html, onMount) => { $('#sheet').innerHTML = html; $('#modal').classList.add('on'); A.addGu($('#sheet')); if (onMount) onMount($('#sheet')); if (A.syncBack) A.syncBack(); };
+A.closeModal = () => { $('#modal').classList.remove('on'); $('#sheet').innerHTML = ''; if (A.syncBack) A.syncBack(); };
 A.confirm = (msg, yes, label, danger) => A.modal(`<h2>${esc(msg)}</h2><div class="actions"><button class="btn" data-x>Cancel</button><button class="btn ${danger ? 'bad' : 'pri'}" data-y>${esc(label || 'Yes')}</button></div>`, el => { el.querySelector('[data-x]').onclick = A.closeModal; el.querySelector('[data-y]').onclick = () => { A.closeModal(); yes(); }; });
 A.ask = (title, fieldsHtml, onOk, okLabel) => A.modal(`<h2>${esc(title)}</h2><form class="f" id="askf">${fieldsHtml}<div class="actions"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">${esc(okLabel || 'Save')}</button></div></form>`, el => { el.querySelector('[data-x]').onclick = A.closeModal; el.querySelector('form').onsubmit = ev => { ev.preventDefault(); const fd = Object.fromEntries(new FormData(ev.target)); if (onOk(fd, el) !== false) A.closeModal(); }; });
 document.addEventListener('click', e => { if (e.target.id === 'modal') A.closeModal(); });
@@ -122,11 +114,37 @@ A.render = () => {
   $('#bell').classList.toggle('dot', bad); $('#bell').hidden = bare;
   document.body.classList.toggle('bare', bare);
   document.body.classList.toggle('isform', v === 'form');
+  if (A.syncBack) A.syncBack();
   A.addGu(main);
   main.querySelectorAll('.hero .big, .kpi b, .hh-big').forEach(el => { if (/^[−\-+ ]*₹[\d,]+\.00$/.test(el.textContent.trim())) el.textContent = el.textContent.replace('.00', ''); });
   main.querySelectorAll('table').forEach(tb => { if (tb.tHead && !tb.querySelector('tbody tr')) { const n = document.createElement('p'); n.className = 'note pad'; n.textContent = 'No entries yet.'; const w = tb.closest('.tablewrap, .tbl') || tb; w.replaceWith(n); } else if (tb.classList.contains('stack') && tb.querySelectorAll('thead th').length <= 3) tb.classList.add('few'); });
   main.querySelectorAll('table.stack').forEach(tb => { const h = [...tb.querySelectorAll('thead th')].map(x => x.textContent); tb.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (!td.dataset.l && h[i]) td.dataset.l = h[i]; })); });
 };
+/* ---------- phone back button ----------
+   Android's back button walks the browser history. We keep one extra history entry while there is
+   somewhere to go back to inside the app (an open sheet, the menu, a sub-page or another tab), so back
+   closes or steps back instead of leaving. On Home with nothing open, back leaves the app as usual. */
+(function () {
+  let armed = false, skip = 0, t = 0;
+  const top = () => (A.stack[A.stack.length - 1] || ['home']);
+  const isBare = () => { const [v, a] = top(); return v === 'lock' || v === 'onboard' || v === 'welcome' || ((v === 'setPin' || v === 'gRestore') && (a === 'new' || a === 'reset')); };
+  const modalOn = () => { const m = $('#modal'); return !!(m && m.classList.contains('on')); };
+  const drawerOn = () => { const d = $('#drawer'); return !!(d && !d.hidden); };
+  const needed = () => modalOn() || drawerOn() || (!isBare() && (A.stack.length > 1 || top()[0] !== 'home'));
+  const sync = () => { t = 0; const n = needed();
+    try { if (n && !armed) { history.pushState({ yaana: 1 }, ''); armed = true; }
+      else if (!n && armed) { armed = false; skip++; history.back(); } } catch (e) { } };
+  A.syncBack = () => { if (!t) t = setTimeout(sync, 0); };
+  window.addEventListener('popstate', () => {
+    if (skip) { skip--; return; }
+    armed = false;
+    if (modalOn()) A.closeModal();
+    else if (drawerOn()) A.closeDrawer();
+    else if (A.stack.length > 1) { A.draft = null; A.back(); }
+    else if (!isBare() && top()[0] !== 'home') A.tab('home');
+    A.syncBack();
+  });
+})();
 A.title = (t, hide) => { $('#ttl').textContent = hide ? '' : t; document.title = t + ' · Yaana'; };
 A.go = arr => A.nav(...arr);
 

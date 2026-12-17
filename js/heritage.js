@@ -17,24 +17,23 @@ A.pageTitle = (en, guTxt, right) => { A.title(en); if (guTxt && A.guOn()) $('#tt
 
 /* ---------- menu (drawer + page) ---------- */
 A.menuGroups = () => {
-  const me = A.me(), admin = !me || me.role === 'Owner / Admin', mod = A.S.settings.modules || {}, can = x => A.can(x, 'view');
+  // Only what is not already on the Home, Trips, Khata and Fleet pages.
+  const me = A.me(), admin = !me || me.role === 'Owner / Admin', drv = me && me.role === 'Driver', mod = A.S.settings.modules || {}, can = x => A.can(x, 'view');
   const groups = [
-    ['Daily work', 'રોજનું કામ', [['Trips and bilty', 'ટ્રીપ અને બિલ્ટી', 'route', ['tab', 'trips'], 'trips'], ['Expenses', 'ખર્ચ', 'wallet', ['expenses'], 'expenses'], ['Approvals', 'મંજૂરી', 'check', ['approvals'], 'expenses'], ['Driver advances', 'ઉપાડ', 'hand', ['list', 'advances'], 'advances'], ['FASTag and toll', 'ફાસ્ટેગ', 'toll', ['fastag'], 'expenses']]],
-    ['Khata', 'ખાતું', [['Customers, money to collect', 'લેણું', 'people', ['list', 'customers'], 'customers'], ['Vendors, money to pay', 'દેણું', 'store', ['list', 'vendors'], 'vendors'], ['Invoices', 'બિલ', 'invoice', ['list', 'invoices'], 'invoices'], ['Money received', 'જમા', 'in', ['list', 'receipts'], 'receipts'], ['Vendor bills', 'ખરીદી બિલ', 'invoice', ['list', 'vendorBills'], 'vendorBills'], ['Vendor payments', 'ચૂકવણી', 'out', ['list', 'vendorPayments'], 'vendorPayments'], ['Credit notes', 'જમા નોંધ', 'note', ['list', 'creditNotes'], 'creditNotes'], ['Cash, bank, UPI, FASTag', 'રોકડ, બેંક', 'bank', ['accounts'], 'accounts'], ['Tax records', 'ટેક્સ', 'tax', ['list', 'taxRecords'], 'taxRecords']]],
-    ['Business', 'ધંધો', [['Trucks, papers, service', 'ગાડીઓ', 'truck', ['tab', 'fleet'], 'vehicles'], ['Drivers and helpers', 'ડ્રાઇવર', 'user', ['list', 'drivers'], 'drivers'], ['Documents', 'કાગળો', 'doc', ['list', 'documents'], 'documents'], ['Maintenance', 'રિપેર', 'wrench', ['list', 'workOrders'], 'workOrders'], ['Service plan', 'સર્વિસ', 'clock', ['list', 'schedules'], 'schedules'], ['Tyres', 'ટાયર', 'tyre', ['list', 'tyres'], 'tyres'], ['Reports for CA, GST, TDS', 'રિપોર્ટ', 'chart', ['reports'], 'reports'], ['Alerts and reminders', 'યાદી', 'alert', ['alerts'], 'reports']]],
-    ['Setup', 'સેટિંગ્સ', [['Settings', 'સેટિંગ્સ', 'gear', ['settings'], 'settings'], ['Appearance, light or dark', 'દેખાવ', 'palette', ['setTheme'], 'any'], ['Users and roles', 'યુઝર', 'key', ['list', 'users'], 'users'], ['Backup: Google Drive and file', 'બેકઅપ', 'cloud', ['backup'], 'settings'], ['Import a list', 'યાદી ઉમેરો', 'upload', ['import'], 'settings'], ['Simple or full mode', 'સરળ મોડ', 'grid', ['setModules'], 'settings'], ['Activity log', 'નોંધ', 'history', ['audit'], 'settings'], ['Help', 'મદદ', 'note', ['help'], 'any']]],
+    ['My work', 'મારું કામ', drv ? [['My expenses', 'ખર્ચ', 'wallet', ['expenses'], 'expenses'], ['My advances', 'ઉપાડ', 'hand', ['list', 'advances'], 'advances']] : []],
+    ['More records', 'બીજી નોંધ', [['Credit and debit notes', 'જમા નોંધ', 'note', ['list', 'creditNotes'], 'creditNotes'], ['Tax records', 'ટેક્સ', 'tax', ['list', 'taxRecords'], 'taxRecords']].filter(i => mod[i[4]] !== false)],
+    ['App', 'એપ', [['Settings', 'સેટિંગ્સ', 'gear', ['settings'], 'settings'], ['Backup', 'બેકઅપ', 'cloud', ['backup'], 'backup'], ['Help', 'મદદ', 'note', ['help'], 'any']]],
   ];
-  const modOf = { 'Credit notes': 'creditNotes', 'Tax records': 'taxRecords', 'Service plan': 'schedules', 'Tyres': 'tyres' };
-  const ok = i => i[4] === 'any' || (['settings', 'users'].includes(i[4]) ? admin || (i[0] === 'Backup: Google Drive and file' && me && me.role === 'Accountant') : can(i[4]));
-  return groups.map(([g, gg, items]) => [g, gg, items.filter(i => mod[modOf[i[0]]] !== false).filter(ok)]).filter(x => x[2].length);
+  const ok = i => i[4] === 'any' || (i[4] === 'settings' ? admin : i[4] === 'backup' ? admin || (me && me.role === 'Accountant') : can(i[4]));
+  return groups.map(([g, gg, items]) => [g, gg, items.filter(ok)]).filter(x => x[2].length);
 };
 A.menuHtml = () => {
   const co = A.S.settings.company, me = A.me(), nm = co.name || 'Yaana';
   const ini = nm.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return `<div class="mn-hd"><span class="mn-av">${esc(ini)}</span><span class="mn-co"><b>${esc(nm)}</b><small>${esc(me ? me.name + ', ' + me.role : 'Owner')}</small></span><button class="mn-x" type="button" aria-label="Close menu">${A.ic('x')}</button></div><div class="zig"></div>
-  <div class="mn-bd"><div class="mn-g">Appearance</div><div class="mn-mode" role="group" aria-label="Appearance">${[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['auto', 'Phone', 'phone']].map(([k, l, i]) => `<button type="button" data-mode="${k}" aria-pressed="${A.S.settings.theme.mode === k}" class="${A.S.settings.theme.mode === k ? 'on' : ''}">${A.ic(i)}${l}</button>`).join('')}</div>${A.menuGroups().map(([g, , items]) => `<div class="mn-g">${esc(g)}</div>${items.map(i => `<button class="mn-i" type="button" style="--tc:${A.icCol(i[2])}" ${go(i[3])}>${A.ic(i[2])}<span>${esc(i[0])}</span>${A.guOn() ? `<small lang="gu">${i[1]}</small>` : ''}</button>`).join('')}`).join('')}
+  <div class="mn-bd">${A.menuGroups().map(([g, , items]) => `<div class="mn-g">${esc(g)}</div>${items.map(i => `<button class="mn-i" type="button" style="--tc:${A.icCol(i[2])}" ${go(i[3])}>${A.ic(i[2])}<span>${esc(i[0])}</span>${A.guOn() ? `<small lang="gu">${i[1]}</small>` : ''}</button>`).join('')}`).join('')}
   ${A.all('users').length ? `<button class="mn-i" type="button" data-logout>${A.ic('lock')}<span>Switch user or lock</span></button>` : ''}
-  <p class="mn-ft">Works without internet. Your entries stay on this phone until you turn on cloud sync.</p></div>`;
+  <p class="mn-ft">Works without internet. Light or dark: tap the moon or sun at the top.</p></div>`;
 };
 const menuGo = g => { A.draft = null; if (g[0] === 'tab') A.tab(g[1]); else { A.stack = [g]; A.render(); window.scrollTo(0, 0); } };
 A.openDrawer = () => {
@@ -44,9 +43,9 @@ A.openDrawer = () => {
   d.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { A.closeDrawer(); menuGo(JSON.parse(b.dataset.go)); });
   const lo = d.querySelector('[data-logout]'); if (lo) lo.onclick = () => { A.closeDrawer(); A.logout(); };
   d.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { A.setMode(b.dataset.mode); d.querySelectorAll('[data-mode]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); });
-  d.querySelector('.mn-x').focus();
+  d.querySelector('.mn-x').focus(); if (A.syncBack) A.syncBack();
 };
-A.closeDrawer = () => { const d = $('#drawer'); if (!d || d.hidden) return; d.classList.remove('on'); d.hidden = true; d.innerHTML = ''; const m = $('#menu'); if (m && !m.hidden) m.focus(); };
+A.closeDrawer = () => { const d = $('#drawer'); if (!d || d.hidden) return; d.classList.remove('on'); d.hidden = true; d.innerHTML = ''; const m = $('#menu'); if (m && !m.hidden) m.focus(); if (A.syncBack) A.syncBack(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') A.closeDrawer(); });
 A.views.more = () => { A.title('Menu'); setTimeout(() => { const lo = $('#app [data-logout]'); if (lo) lo.onclick = A.logout; $('#app').querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { A.setMode(b.dataset.mode); A.render(); }); }); return `<div class="menupage">${A.menuHtml()}</div>`; };
 

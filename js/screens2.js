@@ -47,9 +47,9 @@ A.signIn = u => { A.sessionUser = u.id; S().currentUser = u.id; try { sessionSto
 const adminOnly = () => { const m = A.me(); return !m || m.role === 'Owner / Admin'; };
 A.views.settings = () => {
   A.title('Settings'); if (!adminOnly()) return `<div class="card">Only the owner can change settings.</div>`;
-  const items = [['Business & tax profile', 'office', ['setCompany']], ['Appearance', 'palette', ['setTheme']], ['Expense categories', 'list', ['setCats']], ['Custom fields', 'plus', ['setFields']], ['Approval rules', 'check', ['setRules']], ['Reminders', 'clock', ['setReminders']], ['Lists & dropdowns', 'list', ['setLists']], ['Simple or full mode', 'grid', ['setModules']], ['Import a list (trucks, drivers…)', 'upload', ['import']], ['Users & roles', 'key', ['list', 'users']], ['Backup (Google Drive, file, sync)', 'cloud', ['backup']], ['Activity log', 'history', ['audit']], ['Help & how it works', 'note', ['help']]];
+  const items = [['Business & tax profile', 'office', ['setCompany']], ['Appearance', 'palette', ['setTheme']], ['Expense categories', 'list', ['setCats']], ['Custom fields', 'plus', ['setFields']], ['Approval rules', 'check', ['setRules']], ['Reminders', 'clock', ['setReminders']], ['Lists & dropdowns', 'list', ['setLists']], ['Simple or full mode', 'grid', ['setModules']], ['Import a list (trucks, drivers…)', 'upload', ['import']], ['Users & roles', 'key', ['list', 'users']], ['Activity log', 'history', ['audit']]];
   return `<div class="card" style="padding:4px 10px">${items.map(([l, i, go]) => `<button class="row" data-go='${esc(JSON.stringify(go))}'><span class="ic" style="--tc:${A.icCol(i)}">${A.ic(i)}</span><span class="tx"><b>${esc(l)}</b></span></button>`).join('')}</div>
-  <p class="note">Version 1.0 · data saved on this phone${S().sync.enabled ? ' and synced to Supabase' : ''}.</p>`;
+  <p class="note">Yaana 2.1 · data saved on this phone${S().sync.enabled ? ' and synced to Supabase' : ''}.</p>`;
 };
 const simpleForm = (title, fields, obj, onSave) => {
   A.title(title);
@@ -74,16 +74,13 @@ A.views.setCompany = () => { const co = JSON.parse(JSON.stringify(S().company));
   ], co, o => { S().fyStartMonth = +o.fyStartMonth || 4; S().dateFmt = o.dateFmt; S().branches = String(o.branches || '').split(',').map(s => s.trim()).filter(Boolean); delete o.fyStartMonth; delete o.dateFmt; delete o.branches; S().company = o; }); };
 A.views.setTheme = () => {
   A.title('Appearance'); const t = S().theme;
-  $('#app').innerHTML = `<div class="hero"><div class="brand">${A.logo(52)}<h2>Appearance</h2></div><p>Pick the colours you like. The layout stays the same.</p></div>
-  <div class="card"><div class="fld"><label>Colour theme</label><div class="pals" role="group" aria-label="Colour theme">${A.PALETTES.map((p, i) => `${p.g !== (A.PALETTES[i - 1] || {}).g ? `<span class="pal-g">${esc(p.g)}</span>` : ''}<button type="button" class="pal ${t.pal === p.id ? 'on' : ''}" aria-pressed="${t.pal === p.id}" data-pal="${p.id}"><span class="sw">${p.c.map(c => `<i style="background:${c}"></i>`).join('')}</span>${esc(p.name)}<small>${esc(p.note)}</small></button>`).join('')}</div></div>
-  <div class="fld"><label>Light or dark</label><p class="note">Tip: the sun or moon button at the top switches this in one tap.</p><div class="chips" id="md">${[['auto', 'Follow phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button type="button" class="${t.mode === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div></div>
+  $('#app').innerHTML = `<div class="card"><div class="fld"><label>Light or dark</label><p class="note">The moon or sun button at the top also switches this.</p><div class="chips" id="md">${[['auto', 'Follow phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button type="button" class="${t.mode === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div></div>
   <div class="fld"><label>Text size</label><div class="chips" id="sz">${[['normal', 'Normal'], ['large', 'Large (easier to read)']].map(([k, l]) => `<button type="button" class="${t.size === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div></div>
   <label class="tog">Show Gujarati words under buttons<input type="checkbox" id="gu" ${t.gu !== false ? 'checked' : ''}></label>
-  <p class="note">Example: Diesel <span lang="gu">ડીઝલ</span>, Advance <span lang="gu">ઉપાડ</span>. Full Gujarati and Hindi screens are planned.</p></div>`;
+  <p class="note">Example: Diesel <span lang="gu">ડીઝલ</span>, Advance <span lang="gu">ઉપાડ</span>.</p></div>`;
   const save = () => { A.applyTheme(); A.saveNow(); A.render(); };
   // light / dark is also one tap away: the sun or moon button at the top, or the menu
   $('#md').querySelectorAll('button').forEach(b => b.onclick = () => { t.mode = b.dataset.v; save(); });
-  $('#app').querySelectorAll('[data-pal]').forEach(b => b.onclick = () => { t.pal = b.dataset.pal; save(); A.toast('Colour theme: ' + A.PALETTES.find(p => p.id === t.pal).name); });
   $('#sz').querySelectorAll('button').forEach(b => b.onclick = () => { t.size = b.dataset.v; save(); });
   $('#gu').onchange = e => { t.gu = e.target.checked; A.saveNow(); location.reload(); };
 };
@@ -242,12 +239,12 @@ A.views.help = () => {
       ['Several people on one phone', 'Menu → Settings → Users and roles: add each person with a PIN. When the app opens, each person taps their name and types their own PIN.'],
     ]],
     ['Appearance', 'palette', [
-      ['Light or dark', 'Tap the sun or moon button at the top. The menu also has Light, Dark and Phone (follows your phone\'s setting).'],
+      ['Light or dark', 'Tap the sun or moon button at the top. To follow your phone\'s setting, use Menu → Settings → Appearance.'],
       ['Bigger text, Gujarati words', 'Menu → Settings → Appearance has large text, and a switch for the Gujarati words under the buttons.'],
     ]],
     ['Tax and your CA', 'tax', [
       ['GST, TDS and e-way bill', 'The app stores numbers, dates and documents and reminds you. It does not decide tax rates, file returns or create e-way bills. Your CA confirms your GST option, TDS sections and rates.'],
-      ['Reports for the CA', 'Menu → Reports for CA has 30 reports, including Profit and loss, GST summary, TDS summary and Transaction register. Each one downloads as Excel or CSV, or can be printed as a PDF.'],
+      ['Reports for the CA', 'Khata → Reports for CA has 30 reports, including Profit and loss, GST summary, TDS summary and Transaction register. Each one downloads as Excel or CSV, or can be printed as a PDF.'],
     ]],
   ];
   return `<div class="hero"><div class="brand">${A.logo(52)}<h2>How Yaana works</h2></div><p>Tap a question to see the answer.</p></div>
