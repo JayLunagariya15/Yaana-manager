@@ -32,7 +32,7 @@ Money is stored in paise (whole numbers). Data from Yaana 1–2 on the same phon
 | `js/demo.js` | Sample data ("Explore with sample data") |
 | `js/boot.js`, `js/config.js` | Start-up; the Google client ID |
 | `manifest.json`, `sw.js`, `icon.svg`, `icons/` | Installable and offline |
-| `fonts/`, `vendor/` | Martel, Mukta, Mukta Vaani (OFL); SheetJS for Excel (Apache 2.0) |
+| `fonts/`, `vendor/` | Bricolage Grotesque and Hind Vadodara (OFL); SheetJS for Excel (Apache 2.0) |
 
 ## Step 1: Put the app online
 
