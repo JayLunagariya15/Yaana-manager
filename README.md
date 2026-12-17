@@ -94,7 +94,7 @@ Free plan: 500 MB database, 1 GB files, pauses after 7 days idle. Move to Pro be
 - **30 reports** with filters and CSV / Excel / PDF export.
 - **Less typing:** short forms with optional extras, smart prefills, Snap a bill, Repeat a trip, Import a list, Simple mode.
 - **Indian rules** (checked Dec 2026) are suggestions your CA or RTO papers override: TDS for truck owners and contractors, GST 5% / 18% forward charge or RCM, e-way bill validity, document validity periods.
-- **Look:** 9 colour themes (default Graphite and emerald), light/dark, large text, Gujarati words under English labels.
+- **Look:** Graphite and emerald colours, light/dark (moon button), large text, Gujarati words under English labels.
 - **Audit log** of every change; deletes can be restored.
 
 **Not automated (by design):** filing GST or TDS, deciding tax rates, or generating e-way bills and e-invoices on government portals. The app stores the numbers and reminds you.
@@ -109,6 +109,7 @@ Free plan: 500 MB database, 1 GB files, pauses after 7 days idle. Move to Pro be
 
 ## Version history
 
+- **v2.1** Android back button steps back inside the app (closes the menu, sheets and forms, then goes to Home) and only leaves from Home. Shorter menu and settings with nothing repeated from the pages. One colour theme: Graphite and emerald.
 - **v2.0** Professional colour themes; Graphite and emerald is the default and the app icon matches. Unused font files removed; guides merged into this README.
 - **v1.9** Indian-craft colour themes (Patola, Kanjivaram, Phool Patti, Mehndi).
 - **v1.8** Renamed Yaana, new Khata-truck logo, Help with 27 questions.

@@ -417,38 +417,7 @@
 [data-skin=heritage] details.help>p{margin:0;padding:0 16px 16px;line-height:1.55;color:var(--ink)}
 
 
-/* ---------- v1.9: colour themes (same layout, different colours) ---------- */
-/* Each theme sets the header/hero colour (--hd), its brighter partner (--hdOn), the accent (--sf) and its own tinted neutrals. */
-/* Textile and truck-art themes. Each sets: hero (--hd/--hdOn), button accent (--sf/--sfInk), highlight (--hi),
-   selected state (--sel), tinted neutrals, a border motif (--edge) and a faint hero texture (--heroTex). */
-:root[data-skin=heritage][data-pal=patola]{
-  --hd:light-dark(#5C1A45,#45132F);--hdOn:light-dark(#5C1A45,#7E2C63);--ac:light-dark(#5C1A45,#F0B7DA);--acInk:light-dark(#fff,#2A0A1D);
-  --sf:#1B7F5C;--sfInk:#fff;--hi:#E3B94A;--sfSoft:#F2D27E;--sfTint:rgba(227,185,74,.2);--pill:light-dark(#DCEFE6,#1E4A3B);--sel:light-dark(#1B7F5C,#1F8F67);
-  --bg:light-dark(#F8F1F4,#170A12);--card:light-dark(#fff,#25121E);--ink:light-dark(#22131C,#F5EAF0);--mute:light-dark(#6E5563,#C3A9B7);
-  --line:light-dark(#EBDDE4,#40233A);--line2:light-dark(#D3BCC8,#5E3755);--soft:light-dark(#F2E6EC,#331A2C);--chipInk:light-dark(#5C1A45,#F6D6E8);
-  --edge:linear-gradient(135deg,var(--hi) 25%,transparent 25%) -8px 0/16px 12px,linear-gradient(225deg,var(--hi) 25%,transparent 25%) -8px 0/16px 12px,linear-gradient(315deg,#1B7F5C 25%,transparent 25%) 0 0/16px 12px,linear-gradient(45deg,#1B7F5C 25%,transparent 25%) 0 0/16px 12px;
-  --heroTex:repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 2px,transparent 2px 22px),repeating-linear-gradient(-45deg,rgba(255,255,255,.045) 0 2px,transparent 2px 22px)}
-:root[data-skin=heritage][data-pal=kanjivaram]{
-  --hd:light-dark(#5A1220,#420D18);--hdOn:light-dark(#5A1220,#7C2234);--ac:light-dark(#5A1220,#F2B9C3);--acInk:light-dark(#fff,#2A070E);
-  --sf:#D4AF5A;--sfInk:#2A1A05;--hi:#D4AF5A;--sfSoft:#EBD18E;--sfTint:rgba(212,175,90,.2);--pill:light-dark(#D6ECE8,#173F3A);--sel:light-dark(#0F5A52,#167267);
-  --bg:light-dark(#F7F2E8,#160A0C);--card:light-dark(#fff,#241316);--ink:light-dark(#22161A,#F6ECEC);--mute:light-dark(#6B5A58,#C4ACAC);
-  --line:light-dark(#E8DFCF,#3D2226);--line2:light-dark(#D0C2AA,#5A3238);--soft:light-dark(#EFE7D8,#30191D);--chipInk:light-dark(#5A1220,#F7D6DC);
-  --edge:linear-gradient(var(--hi),var(--hi)) 0 100%/100% 2px no-repeat,linear-gradient(315deg,var(--hi) 25%,transparent 25%) 0 100%/14px 9px repeat-x,linear-gradient(45deg,var(--hi) 25%,transparent 25%) 0 100%/14px 9px repeat-x;
-  --heroTex:linear-gradient(90deg,transparent 86%,rgba(212,175,90,.22) 86% 87%,transparent 87% 89%,rgba(212,175,90,.22) 89% 90%,transparent 90%)}
-:root[data-skin=heritage][data-pal=phoolpatti]{
-  --hd:light-dark(#10261F,#0C1D18);--hdOn:light-dark(#10261F,#1F4A3C);--ac:light-dark(#10261F,#B4E07A);--acInk:light-dark(#fff,#0A1712);
-  --sf:#C92A63;--sfInk:#fff;--hi:#B4E07A;--sfSoft:#C9EA9C;--sfTint:rgba(180,224,122,.2);--pill:light-dark(#FBDDE8,#4A1A2C);--sel:light-dark(#C92A63,#D63B72);
-  --bg:light-dark(#F3F7EF,#0B1310);--card:light-dark(#fff,#14211C);--ink:light-dark(#15201B,#ECF4EE);--mute:light-dark(#566A5E,#A8BDAF);
-  --line:light-dark(#DCE6DA,#273B32);--line2:light-dark(#BFD0BC,#3B5649);--soft:light-dark(#E6EEE2,#1D2E26);--chipInk:light-dark(#10261F,#D7F0C0);
-  --edge:linear-gradient(135deg,#C92A63 25%,transparent 25%) -8px 0/32px 12px,linear-gradient(225deg,#C92A63 25%,transparent 25%) -8px 0/32px 12px,linear-gradient(135deg,var(--hi) 25%,transparent 25%) 8px 0/32px 12px,linear-gradient(225deg,var(--hi) 25%,transparent 25%) 8px 0/32px 12px;
-  --heroTex:radial-gradient(circle,rgba(180,224,122,.17) 2.4px,transparent 3px),radial-gradient(circle,rgba(201,42,99,.24) 2.4px,transparent 3px);--heroTexSize:18px 18px,18px 18px;--heroTexPos:0 0,9px 9px}
-:root[data-skin=heritage][data-pal=mehndi]{
-  --hd:light-dark(#45502A,#333C1F);--hdOn:light-dark(#45502A,#5E6C3A);--ac:light-dark(#45502A,#D8E2B0);--acInk:light-dark(#fff,#1A2010);
-  --sf:#8A2E2E;--sfInk:#fff;--hi:#E8CFA0;--sfSoft:#EFDDB8;--sfTint:rgba(232,207,160,.2);--pill:light-dark(#F1DEDC,#4A2222);--sel:light-dark(#8A2E2E,#A53B3B);
-  --bg:light-dark(#F3F1E6,#11130B);--card:light-dark(#fff,#1D2014);--ink:light-dark(#1F2216,#F0F1E6);--mute:light-dark(#62664F,#B4B89C);
-  --line:light-dark(#E2E0CF,#30341F);--line2:light-dark(#C9C6AC,#4A4F31);--soft:light-dark(#EAE8D9,#272B19);--chipInk:light-dark(#45502A,#E5EDC4);
-  --edge:radial-gradient(circle,var(--hi) 2.6px,transparent 3px) 0 50%/12px 12px repeat-x,linear-gradient(var(--hi),var(--hi)) 0 50%/100% 1.5px no-repeat;
-  --heroTex:radial-gradient(ellipse 5px 9px at 50% 50%,rgba(232,207,160,.16) 96%,transparent),radial-gradient(circle,rgba(232,207,160,.16) 2px,transparent 2.5px);--heroTexSize:24px 24px,24px 24px;--heroTexPos:0 0,12px 12px}
+/* ---------- colour theme hooks ---------- */
 /* hooks: patterned edge, hero texture, selected states use the theme's own colours */
 [data-skin=heritage] .zig{background:var(--edge,var(--zig));background-color:var(--hd)}
 [data-skin=heritage] .hero::after,[data-skin=heritage] .kpi.hero::after{background:var(--edge,var(--zig));background-color:var(--hd)}
@@ -456,43 +425,17 @@
 [data-skin=heritage][data-pal] .chips button.on,[data-skin=heritage][data-pal] .tabs button.on,[data-skin=heritage][data-pal] .pills button.on,[data-skin=heritage][data-pal] .card .chips button.on,[data-skin=heritage][data-pal] .cc.on{background:var(--sel,var(--hdOn));border-color:var(--sel,var(--hdOn));color:#fff}
 [data-skin=heritage] .steps i.on,[data-skin=heritage] .hero .steps i.on{background:var(--hi,var(--sf))!important}
 [data-skin=heritage] .hh-chip,[data-skin=heritage] .tk-s{color:var(--sfSoft)}
-/* colour theme picker */
-[data-skin=heritage] .pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-[data-skin=heritage] .pal{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:left;color:var(--ink);font:700 14px Mukta,sans-serif}
-[data-skin=heritage] .pal.on{border-color:var(--chipInk)}
-[data-skin=heritage] .pal .sw{display:flex;height:44px;border-radius:10px;overflow:hidden}
-[data-skin=heritage] .pal .sw i{flex:1}
-[data-skin=heritage] .pal small{font-weight:500;color:var(--mute);font-size:12.5px}
 [data-skin=heritage] .ylogo{flex:none;border-radius:22%;overflow:hidden;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
 
-/* ---------- v2.0: professional themes ----------
-   Muted, business-grade palettes: a deep primary for cards and header, one confident accent for actions,
-   a soft highlight, warm or cool tinted neutrals. Clean edges: a thin accent rule instead of a folk border,
-   and a soft sheen instead of a pattern. */
+/* ---------- Graphite and emerald (the app's colours) ---------- */
 :root[data-skin=heritage][data-pal=emerald]{
   --hd:light-dark(#1F2A2E,#172024);--hdOn:light-dark(#1F2A2E,#2C3B40);--ac:light-dark(#1F2A2E,#9FD8C6);--acInk:light-dark(#fff,#0C1412);
   --sf:#0F7A62;--sfInk:#fff;--hi:#8FD3BF;--sfSoft:#A9DFCF;--sfTint:rgba(143,211,191,.16);--pill:light-dark(#D9EFE8,#163D33);--sel:light-dark(#0F7A62,#13906F);
   --bg:light-dark(#F3F5F4,#0E1214);--card:light-dark(#fff,#161C1F);--ink:light-dark(#182022,#E9F0EE);--mute:light-dark(#5A6662,#A7B3AF);
   --line:light-dark(#DEE3E1,#28322F);--line2:light-dark(#C3CBC8,#3C4945);--soft:light-dark(#E7ECEA,#1F2826);--chipInk:light-dark(#1F2A2E,#D6E5E0)}
-:root[data-skin=heritage][data-pal=oxblood]{
-  --hd:light-dark(#4A1C25,#3A151C);--hdOn:light-dark(#4A1C25,#6B2C37);--ac:light-dark(#4A1C25,#EBC3CA);--acInk:light-dark(#fff,#22090E);
-  --sf:#B8955A;--sfInk:#24190A;--hi:#E5CFA5;--sfSoft:#EAD7B2;--sfTint:rgba(229,207,165,.16);--pill:light-dark(#F1E6D3,#43361D);--sel:light-dark(#4A1C25,#7A3542);
-  --bg:light-dark(#F5F2EE,#140E0F);--card:light-dark(#fff,#201719);--ink:light-dark(#221A1B,#F3ECEC);--mute:light-dark(#6A5E5C,#BCAEAD);
-  --line:light-dark(#E7E0D8,#36292B);--line2:light-dark(#CFC5BA,#4E3D3F);--soft:light-dark(#EEE8E1,#2A2022);--chipInk:light-dark(#4A1C25,#F2DCE0)}
-:root[data-skin=heritage][data-pal=tealplum]{
-  --hd:light-dark(#123D3D,#0F3131);--hdOn:light-dark(#123D3D,#1E5A5A);--ac:light-dark(#123D3D,#A6D8D2);--acInk:light-dark(#fff,#081C1C);
-  --sf:#7A3B69;--sfInk:#fff;--hi:#9CCFC4;--sfSoft:#B5DCD3;--sfTint:rgba(156,207,196,.16);--pill:light-dark(#F0DFEA,#46243D);--sel:light-dark(#123D3D,#1F6767);
-  --bg:light-dark(#EEF1EF,#0C1313);--card:light-dark(#fff,#141E1E);--ink:light-dark(#162120,#E8F1EF);--mute:light-dark(#566563,#A6B7B4);
-  --line:light-dark(#DAE1DE,#263534);--line2:light-dark(#BDC9C5,#3A4D4B);--soft:light-dark(#E4EAE7,#1C2A29);--chipInk:light-dark(#123D3D,#D2EBE7)}
-:root[data-skin=heritage][data-pal=aubergine]{
-  --hd:light-dark(#33253A,#281D2E);--hdOn:light-dark(#33253A,#4B3755);--ac:light-dark(#33253A,#D6C6E0);--acInk:light-dark(#fff,#160F1A);
-  --sf:#4D7A63;--sfInk:#fff;--hi:#CBB8D6;--sfSoft:#D9CBE2;--sfTint:rgba(203,184,214,.16);--pill:light-dark(#DCEBE2,#1F3A2C);--sel:light-dark(#33253A,#5A4366);
-  --bg:light-dark(#F4F2F5,#110E13);--card:light-dark(#fff,#1C1720);--ink:light-dark(#1E1A21,#EFEBF2);--mute:light-dark(#625B66,#B3AAB8);
-  --line:light-dark(#E3DEE6,#302937);--line2:light-dark(#CAC2CF,#473D4F);--soft:light-dark(#EBE7EE,#251F2A);--chipInk:light-dark(#33253A,#E6DBEE)}
-:root[data-skin=heritage]:is([data-pal=emerald],[data-pal=oxblood],[data-pal=tealplum],[data-pal=aubergine]){
+:root[data-skin=heritage][data-pal=emerald]{
   --edge:linear-gradient(var(--hi),var(--hi)) 0 0/100% 3px no-repeat;
   --heroTex:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,0) 55%);--heroTexSize:auto;--heroTexPos:0 0}
 /* a clean card bottom for these: a short accent rule, not a full-width pattern */
-:root[data-skin=heritage]:is([data-pal=emerald],[data-pal=oxblood],[data-pal=tealplum],[data-pal=aubergine]) .zig-card{height:4px;margin-top:0;border-radius:0 0 14px 14px;background:var(--hd);box-shadow:inset 0 -3px 0 var(--hi)}
-:root[data-skin=heritage]:is([data-pal=emerald],[data-pal=oxblood],[data-pal=tealplum],[data-pal=aubergine]) .hh{border-radius:22px 22px 0 0}
-[data-skin=heritage] .pal-g{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mute);margin:6px 2px 0}
+:root[data-skin=heritage][data-pal=emerald] .zig-card{height:4px;margin-top:0;border-radius:0 0 14px 14px;background:var(--hd);box-shadow:inset 0 -3px 0 var(--hi)}
+:root[data-skin=heritage][data-pal=emerald] .hh{border-radius:22px 22px 0 0}
