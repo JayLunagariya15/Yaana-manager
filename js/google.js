@@ -16,7 +16,8 @@ const OLD_ROOT = 'Yaana Backups', OLD_PREFIX = 'Yaana backup '; // earlier name,
 const isBk = n => n.startsWith(PREFIX) || n.startsWith(OLD_PREFIX);
 const bkDate = n => n.replace(PREFIX, '').replace(OLD_PREFIX, '').replace('.json', '');
 G.cfg = () => A.S.settings.google;
-G.clientId = () => (window.TK_CONFIG && window.TK_CONFIG.googleClientId) || G.cfg().clientId || '';
+G.validId = id => /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/i.test(String(id || '').trim());
+G.clientId = () => [(window.TK_CONFIG && window.TK_CONFIG.googleClientId) || '', G.cfg().clientId || ''].map(x => String(x).trim()).find(G.validId) || '';
 G.linked = () => !!G.cfg().email;
 G.ready = () => !!G.clientId();
 const q = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -34,7 +35,7 @@ G.preload = () => { if (G.linked() && G.ready() && navigator.onLine !== false) G
 // Must be called from a tap (Google opens a small sign-in window).
 G.getToken = (pick) => new Promise(async (res, rej) => {
   if (G.token && Date.now() < G.tokenExp - 60000) return res(G.token);
-  if (!G.ready()) return rej(new Error('Google sign-in is not set up in this copy of the app yet. See README.md, Step 2.'));
+  if (!G.ready()) return rej(new Error('Google sign-in is not set up yet. Add your Google client ID in Settings → Google Drive backup.'));
   try { await G.loadLib(); } catch (e) { return rej(e); }
   const tc = google.accounts.oauth2.initTokenClient({
     client_id: G.clientId(), scope: SCOPES, include_granted_scopes: true,
@@ -91,7 +92,9 @@ G.upload = async (meta, blob) => {
 
 /* ---------- backup ---------- */
 const setStatus = (t, cls) => { G.status = t; G.statusCls = cls || ''; const el = document.getElementById('gstat'); if (el) { el.textContent = t; el.className = cls || ''; } };
-G.due = () => { const c = G.cfg(); return G.linked() && G.ready() && c.auto !== false && navigator.onLine !== false && (!c.lastBackup || Date.now() - Date.parse(c.lastBackup) > 20 * 3600 * 1000); };
+// never back up automatically before setup is done (a new phone must restore first), or when the app is empty
+G.hasData = () => A.COLLS.some(k => A.all(k).length);
+G.due = () => { const c = G.cfg(); return A.S.settings.onboarded && !A.isBare() && G.hasData() && G.linked() && G.ready() && c.auto !== false && navigator.onLine !== false && (!c.lastBackup || Date.now() - Date.parse(c.lastBackup) > 20 * 3600 * 1000); };
 G.backup = async ({ quiet } = {}) => {
   if (G.busy) return false; G.busy = true; const c = G.cfg(); c.lastTry = new Date().toISOString(); c.uploaded = c.uploaded || {};
   try {
@@ -108,7 +111,7 @@ G.backup = async ({ quiet } = {}) => {
       }
     }
     const name = PREFIX + A.today() + '.json';
-    const payload = new Blob([JSON.stringify({ app: 'yaana', version: 2, at: new Date().toISOString(), data: A.S })], { type: 'application/json' });
+    const payload = new Blob([JSON.stringify({ app: 'yaana', version: 3, at: new Date().toISOString(), data: A.S })], { type: 'application/json' });
     const same = await G.list(`name='${q(name)}' and '${c.folderId}' in parents and trashed=false`, 'files(id)');
     if (same[0]) await G.req(UP + '/' + same[0].id + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: payload });
     else await G.upload({ name, parents: [c.folderId], mimeType: 'application/json' }, payload);
@@ -155,13 +158,13 @@ const busy = (b, on, txt) => { if (!b) return; b.disabled = on; if (txt) { if (o
 A.views.welcome = () => {
   A.title('Welcome');
   const ok = G.ready();
-  $('#app').innerHTML = `<div class="hero"><div class="brand">${A.logo(52)}<h2>Yaana</h2></div><p class="tag">Smart transport management</p><p>Trips, expenses, diesel, drivers, payments and truck papers in one place.</p></div>
-  <div class="card gw"><h3>Sign in to keep your data safe</h3>
-  <p class="note">Sign in once with your Google account. Your data stays on this phone and works without internet. A copy is saved to your own Google Drive every day, with bill photos.</p>
-  ${ok ? gBtn('gin', 'Sign in with Google') : '<p class="note warnc pad">Google sign-in is not set up in this copy of the app yet. You can start now and turn it on later in Menu → Backup.</p>'}
-  <p class="note small">Yaana can only see the backup files it creates in your Drive, nothing else.</p></div>
-  <button class="btn full ghost" type="button" id="gskip">Continue without Google</button>
-  <p class="note center">Without Google, use Menu → Backup → Download backup to keep a copy.</p>`;
+  $('#app').innerHTML = `<div class="brand" style="margin-top:20px">${A.logo(56)}<div><h2>Yaana</h2><p class="note">Smart transport management</p></div></div>
+  <p style="margin:0;font-size:17px">Trips, expenses, diesel, drivers, payments and truck papers in one place. Works without internet.</p>
+  <div class="cd f"><h3>Keep your data safe</h3>
+  <p class="note">Sign in once with Google. Your data stays on this phone, and a copy goes to your own Google Drive every day, with bill photos.</p>
+  ${ok ? gBtn('gin', 'Sign in with Google') : '<p class="note">Google sign-in is not set up in this copy of the app yet. You can turn it on later in Settings → Google Drive backup.</p>'}
+  <p class="note">Yaana can only see the backup files it creates in your Drive.</p></div>
+  <button class="btn full" type="button" id="gskip">Continue without Google</button>`;
   const b = $('#gin'); if (b) b.onclick = async () => {
     busy(b, true, 'Opening Google…');
     try { const info = await G.signIn(); G.link(info); busy(b, false); A.afterGoogle(info); }
@@ -178,36 +181,38 @@ A.afterGoogle = async info => {
 };
 A.views.gRestore = mode => {
   A.title('Restore your data'); const list = G._list || [];
-  $('#app').innerHTML = `<div class="card"><h3>We found your backups in Google Drive</h3><p class="note">Signed in as ${esc(G.cfg().email)}. Restore the latest to get your trucks, trips, khata and bill photos back on this phone.</p>
-  <div class="card list" style="margin:10px 0">${list.slice(0, 7).map((f, i) => `<button class="row" data-f="${i}"><span class="ic" style="--tc:${A.icCol('cloud')}">${A.ic('cloud')}</span><span class="tx"><b>${esc(A.fdate(bkDate(f.name)))}${i === 0 ? ' (latest)' : ''}</b><small>${A.timeAgo(f.modifiedTime) ? 'Saved ' + esc(A.timeAgo(f.modifiedTime)) + ' · ' : ''}${A.num(Math.max(1, (+f.size || 0) / 1024), 0)} KB</small></span></button>`).join('')}</div>
-  <div id="rprog" class="note"></div></div>
-  ${mode === 'new' ? '<button class="btn full ghost" type="button" id="fresh">Start fresh instead</button>' : ''}`;
+  $('#app').innerHTML = `<div class="cd"><h3>Your backups in Google Drive</h3><p class="note">Signed in as ${esc(G.cfg().email)}. Restore one to get your trucks, trips, money entries and bill photos back on this phone.</p></div>
+  <div class="cd l">${list.slice(0, 7).map((f, i) => `<button type="button" class="row" data-f="${i}">${A.icon('cloud')}<span class="tx"><b>${esc(A.fdate(bkDate(f.name)))}${i === 0 ? ' (latest)' : ''}</b><span class="mu">${A.timeAgo(f.modifiedTime) ? 'Saved ' + esc(A.timeAgo(f.modifiedTime)) + ' · ' : ''}${A.num(Math.max(1, (+f.size || 0) / 1024), 0)} KB</span></span></button>`).join('')}</div>
+  <p id="rprog" class="note"></p>
+  ${mode === 'new' ? '<button class="btn full" type="button" id="fresh">Start fresh instead</button>' : ''}`;
   $('#app').querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
     const f = list[+b.dataset.f];
     const go = async () => {
       const p = $('#rprog'); $('#app').querySelectorAll('button').forEach(x => x.disabled = true); p.textContent = 'Restoring…';
       try {
         const r = await G.restore(f, (n, t) => { p.textContent = `Getting bill photos ${n} of ${t}…`; });
-        const email = G.cfg().email; const u = A.all('users').find(x => (x.email || '').toLowerCase() === email) || A.all('users').find(x => x.role === 'Owner / Admin');
         A.toast('Restored' + (r.missing ? `. ${r.missing} photo(s) could not be downloaded.` : ''));
-        if (u && !u.pin) { A.stack = [['setPin', 'new']]; A.render(); return; }
-        if (u) { u.email = email; A.signIn(u); } else A.tab('home');
+        A.S.settings.onboarded = true; A.saveNow();
+        if (!A.S.settings.pin) { A.stack = [['setPin', 'new']]; A.render(); return; }
+        A.unlock();
       } catch (e) { p.textContent = e.message; $('#app').querySelectorAll('button').forEach(x => x.disabled = false); }
     };
-    if (mode === 'new' && !A.all('trips').length && !A.all('vehicles').length) go();
+    if (mode === 'new' && !A.all('trips').length && !A.all('trucks').length) go();
     else A.confirm('Replace everything on this phone with the backup from ' + A.fdate(bkDate(f.name)) + '?', go, 'Restore', true);
   });
   const fr = $('#fresh'); if (fr) fr.onclick = () => { A.stack = [['setPin', 'new']]; A.render(); };
 };
 // Set (or reset) the 4-digit PIN for the signed-in person
 A.views.setPin = mode => {
-  A.title(mode === 'reset' ? 'Set a new PIN' : 'Set your PIN');
+  A.title(mode === 'reset' ? 'Set a new PIN' : 'App lock PIN');
   let first = '', pin = '';
   const draw = () => {
-    $('#app').innerHTML = `<div class="lock"><div style="width:100%;max-width:420px;text-align:center"><h2>${first ? 'Type the PIN again' : 'Choose a 4-digit PIN'}</h2>
-    <p class="note">${first ? 'To make sure it is right.' : 'You will use this PIN to open Yaana on this phone. It works without internet.'}</p>
+    $('#app').innerHTML = `<div class="lock"><h2>${first ? 'Type the PIN again' : 'Choose a 4-digit PIN'}</h2>
+    <p class="note">${first ? 'To make sure it is right.' : 'You will type this PIN to open Yaana on this phone. It works without internet.'}</p>
     <div class="dots">${[0, 1, 2, 3].map(i => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="pinpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div></div></div>`;
+    <div class="pin">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button type="button" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k}</button>`).join('')}</div>
+    ${mode === 'new' && A.S.settings.onboarded === false ? '<button type="button" class="link" id="nopin">Skip, no PIN</button>' : ''}</div>`;
+    const np = $('#nopin'); if (np) np.onclick = () => { A.stack = [['onboard']]; A.render(); };
     $('#app').querySelectorAll('[data-k]').forEach(x => x.onclick = () => {
       const k = x.dataset.k; if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
       if (pin.length === 4) {
@@ -219,13 +224,10 @@ A.views.setPin = mode => {
     });
   };
   const save = p => {
-    const c = G.cfg(); const email = c.email;
-    let u = (email && A.all('users').find(x => (x.email || '').toLowerCase() === email)) || A.me() || A.all('users').find(x => x.role === 'Owner / Admin');
-    if (!u) u = { name: c.name || 'Owner', role: 'Owner / Admin', active: true };
-    u.pin = p; if (email) u.email = email; if (!u.name) u.name = c.name || 'Owner';
-    u = A.upsert('users', u, true); A.toast('PIN saved');
-    if (!A.S.settings.onboarded) { A.S.settings.currentUser = u.id; A.sessionUser = u.id; try { sessionStorage.setItem('tbm_user', u.id); } catch (e) { } A.saveNow(); A.stack = [['onboard']]; A.render(); return; }
-    A.signIn(u);
+    A.S.settings.pin = p; A.saveNow(); A.toast('PIN saved'); A.markUnlocked();
+    if (!A.S.settings.onboarded) { if (!A.S.settings.company.owner && G.cfg().name) A.S.settings.company.owner = G.cfg().name; A.stack = [['onboard']]; A.render(); return; }
+    if (mode === 'change') { A.back(); return; }
+    A.unlock();
   };
   draw();
 };
@@ -237,22 +239,22 @@ A.forgotPin = async () => {
 /* Google Drive card for the Backup screen */
 A.googleCard = () => {
   const c = G.cfg(); const ago = c.lastBackup ? A.timeAgo(c.lastBackup) : 'never';
-  if (!G.linked()) return `<div class="card" data-gcard><h3>Google Drive backup</h3><p class="note">Sign in with Google to save a copy of everything, including bill photos, to your own Google Drive every day.</p>
-    ${G.ready() ? gBtn('glink', 'Sign in with Google') : `<p class="note">Google sign-in needs a one-time setup (see README.md, Step 2), then paste the client ID here.</p><form class="f" id="gcid"><div class="fld"><label>Google client ID</label><input name="cid" value="${esc(c.clientId)}" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></div><button class="btn pri">Save</button></form>`}</div>`;
-  return `<div class="card" data-gcard><h3>Google Drive backup</h3>
-    <div class="gacc">${c.picture ? `<img src="${esc(c.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="mn-av">${esc((c.name || c.email)[0].toUpperCase())}</span>`}<span><b>${esc(c.name || '')}</b><small>${esc(c.email)}</small></span></div>
-    <div class="hl"><span>Last backup</span><b class="${c.lastBackup && Date.now() - Date.parse(c.lastBackup) < 2 * 864e5 ? 'pos' : 'neg'}">${esc(ago)}</b></div>
+  if (!G.linked()) return `<div class="cd f" data-gcard><h3>Google Drive backup</h3><p class="note">Sign in with Google to save a copy of everything, including bill photos, to your own Google Drive every day.</p>
+    ${G.ready() ? gBtn('glink', 'Sign in with Google') : `<p class="note">Google sign-in needs a one-time setup (README.md, Step 2). Then paste the client ID here. It ends with .apps.googleusercontent.com.</p><form class="f" id="gcid"><div class="fl"><label for="cid">Google client ID</label><input class="in" id="cid" name="cid" value="${esc(c.clientId)}" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">${c.clientId && !G.validId(c.clientId) ? '<span class="hint neg">This is not a client ID. Copy the Client ID of a Web application client from Google Cloud → Google Auth Platform → Clients.</span>' : ''}</div><button class="btn p">Save</button></form>`}</div>`;
+  return `<div class="cd f" data-gcard><h3>Google Drive backup</h3>
+    <div class="gacc">${c.picture ? `<img src="${esc(c.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="dr-av">${esc((c.name || c.email)[0].toUpperCase())}</span>`}<span><b>${esc(c.name || '')}</b><span class="mu">${esc(c.email)}</span></span></div>
+    <div class="ln"><span>Last backup</span><b class="${c.lastBackup && Date.now() - Date.parse(c.lastBackup) < 2 * 864e5 ? 'pos' : 'neg'}">${esc(ago)}</b></div>
     <p class="note ${G.statusCls || ''}" id="gstat">${esc(G.status || (c.lastError ? 'Last try failed: ' + c.lastError : ''))}</p>
     <label class="tog"><span>Back up automatically every day</span><input type="checkbox" id="gauto" ${c.auto !== false ? 'checked' : ''}></label>
     <label class="tog"><span>Include bill photos</span><input type="checkbox" id="gph" ${c.photos !== false ? 'checked' : ''}></label>
-    <div class="actions" style="margin-top:10px"><button class="btn pri" type="button" id="gnow" ${G.busy ? 'disabled' : ''}>${A.ic('cloud')} Back up now</button><button class="btn" type="button" id="grest">${A.ic('history')} Restore from Drive</button></div>
+    <div class="acts"><button class="btn p" type="button" id="gnow" ${G.busy ? 'disabled' : ''}>${A.ic('cloud')} Back up now</button><button class="btn" type="button" id="grest">${A.ic('history')} Restore from Drive</button></div>
     <button class="link" type="button" id="gout">Sign out of Google</button>
-    <p class="note small">Backups are in your Google Drive, folder "${ROOT}". The last 7 days are kept.</p></div>`;
+    <p class="note">Backups are in your Google Drive, folder "${ROOT}". The last 7 days are kept.</p></div>`;
 };
 A.bindGoogleCard = () => {
   const c = G.cfg();
-  const gl = $('#glink'); if (gl) gl.onclick = async () => { busy(gl, true, 'Opening Google…'); try { const info = await G.signIn(); G.link(info); const me = A.me(); if (me && !me.email) { me.email = info.email; A.upsert('users', me, true); } A.toast('Signed in as ' + info.email); await G.backup(); } catch (e) { A.toast(e.message); } busy(gl, false); A.render(); };
-  const cf = $('#gcid'); if (cf) cf.onsubmit = e => { e.preventDefault(); c.clientId = cf.cid.value.trim(); A.saveNow(); A.toast(c.clientId ? 'Saved' : 'Cleared'); A.render(); };
+  const gl = $('#glink'); if (gl) gl.onclick = async () => { busy(gl, true, 'Opening Google…'); try { const info = await G.signIn(); G.link(info); A.toast('Signed in as ' + info.email); await G.backup(); } catch (e) { A.toast(e.message); } busy(gl, false); A.render(); };
+  const cf = $('#gcid'); if (cf) cf.onsubmit = e => { e.preventDefault(); const v = cf.cid.value.trim(); if (v && !G.validId(v)) { A.toast('That is not a Google client ID. It must end with .apps.googleusercontent.com'); return; } c.clientId = v; A.saveNow(); A.toast(v ? 'Saved. Now tap Sign in with Google.' : 'Cleared'); A.render(); };
   const ga = $('#gauto'); if (ga) ga.onchange = () => { c.auto = ga.checked; A.saveNow(); };
   const gp = $('#gph'); if (gp) gp.onchange = () => { c.photos = gp.checked; A.saveNow(); };
   const gn = $('#gnow'); if (gn) gn.onclick = () => { gn.disabled = true; G.backup(); };
@@ -263,14 +265,13 @@ A.timeAgo = iso => { const s = (Date.now() - Date.parse(iso)) / 1000; if (!(s >=
 
 /* Home reminder card */
 A.backupNudge = () => {
-  if (A.preview) return '';
-  const c = G.cfg(), me = A.me(); if (me && me.role === 'Driver') return '';
+  const c = G.cfg(); if (!A.all('trips').length && !A.all('expenses').length) return '';
   if (G.linked()) {
     if (c.lastBackup && Date.now() - Date.parse(c.lastBackup) < 2 * 864e5) return '';
-    return `<div class="card nudge"><span class="ic" style="--tc:${A.icCol('cloud')}">${A.ic('cloud')}</span><span class="tx"><b>${c.lastBackup ? 'Last Drive backup ' + esc(A.timeAgo(c.lastBackup)) : 'Not backed up to Drive yet'}</b><small>${esc(c.email)}</small></span><button class="btn sm pri" type="button" onclick="this.disabled=true;App.google.backup().then(()=>App.render())">Back up now</button></div>`;
+    return `<div class="cd" style="display:flex;align-items:center;gap:12px">${A.icon('cloud', 'warn')}<span class="tx" style="flex:1"><b>${c.lastBackup ? 'Last backup ' + esc(A.timeAgo(c.lastBackup)) : 'Not backed up yet'}</b><span class="mu" style="display:block">${esc(c.email)}</span></span><button class="btn p" type="button" onclick="this.disabled=true;App.google.backup().then(()=>App.render())">Back up</button></div>`;
   }
   if (c.nudgeOff) return '';
-  return `<div class="card nudge"><span class="ic" style="--tc:${A.icCol('cloud')}">${A.ic('cloud')}</span><span class="tx"><b>Keep a copy in Google Drive</b><small>Daily backup with bill photos</small></span><span class="nb"><button class="btn sm pri" type="button" onclick="App.nav('backup')">Turn on</button><button class="link" type="button" onclick="App.S.settings.google.nudgeOff=true;App.saveNow();App.render()">Not now</button></span></div>`;
+  return `<div class="cd" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${A.icon('cloud')}<span style="flex:1 1 160px"><b>Keep a copy in Google Drive</b><span class="mu" style="display:block">Daily backup with bill photos</span></span><span style="display:flex;gap:6px"><button class="btn p" type="button" onclick="App.nav('backup')">Turn on</button><button class="link" type="button" onclick="App.S.settings.google.nudgeOff=true;App.saveNow();App.render()">Not now</button></span></div>`;
 };
 window.addEventListener('online', () => G.preload());
 })();
