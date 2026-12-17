@@ -16,7 +16,7 @@ const moreBtn = (label) => `<button type="button" class="more" data-more>${A.ic(
 const bar = (saveLabel, del) => `<div class="bar">${del ? `<button class="btn d" type="button" data-del>${A.ic('trash')} Delete</button>` : `<button class="btn" type="button" data-cancel>Cancel</button>`}<button class="btn p" type="submit">${A.ic('check')} ${saveLabel}${A.guIn(saveLabel)}</button></div>`;
 const quickAdd = (coll, cb) => {
   const T = { parties: ['New party', 'Party name', 'Who pays the freight'], drivers: ['New driver', 'Driver name', ''] }[coll];
-  A.ask(T[0], `<div class="fl"><label for="qn">${T[1]}</label><input class="in" id="qn" name="n" required autocomplete="off"></div><div class="fl"><label for="qm">Mobile (optional)</label><input class="in" id="qm" name="m" type="tel" autocomplete="off"></div>`, fd => { const r = A.put(coll, { name: fd.n.trim(), mobile: fd.m.trim() }); cb(r.id); }, 'Add');
+  A.ask(T[0], `<div class="fl"><label for="qn">${T[1]}${A.guIn(T[1])}</label><input class="in" id="qn" name="n" required autocomplete="off"></div><div class="fl"><label for="qm">Mobile (optional)${A.guIn('Mobile')}</label><input class="in" id="qm" name="m" type="tel" autocomplete="off"></div>`, fd => { const r = A.put(coll, { name: fd.n.trim(), mobile: fd.m.trim() }); cb(r.id); }, 'Add');
 };
 /* binds a form: inputs write into rec; chips and pickers re-draw */
 const bind = (D, redraw, onSave, onDelete) => {
