@@ -170,6 +170,7 @@ A.applyTheme = () => {
   const t = A.S.settings.theme, r = document.documentElement;
   if (t.mode === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t.mode);
   r.setAttribute('data-size', t.size === 'large' ? 'large' : 'normal');
+  r.classList.toggle('nogu', t.gu === false);
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = A.isDark() ? '#0E1214' : '#ffffff';
 };
 A.guOn = () => A.S.settings.theme.gu !== false;

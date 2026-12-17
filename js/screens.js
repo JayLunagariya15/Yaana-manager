@@ -19,8 +19,8 @@ A.views.home = () => {
   const p = C.period(A.monthStart(), A.today()), al = C.alerts(), running = A.all('trips').filter(t => t.status !== 'Delivered').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const mon = A.MONTHS[new Date().getMonth()];
   const start = !A.all('trucks').length && !A.all('trips').length;
-  return `<button type="button" class="hero" ${go(['report', 'monthly'])}><span class="l">Profit this month · ${mon}</span><span class="big ${p.profit < 0 ? 'neg' : ''}">${A.money(p.profit)}</span>
-    <span class="sp"><span><small>Freight earned</small><b>${A.money(p.earned)}</b></span><span><small>Spent</small><b>${A.money(p.spent)}</b></span></span></button>
+  return `<button type="button" class="hero" ${go(['report', 'monthly'])}><span class="l">Profit this month · ${mon}${A.guIn('Profit this month')}</span><span class="big ${p.profit < 0 ? 'neg' : ''}">${A.money(p.profit)}</span>
+    <span class="sp"><span><small>Freight earned${A.guIn('Freight earned')}</small><b>${A.money(p.earned)}</b></span><span><small>Spent${A.guIn('Spent')}</small><b>${A.money(p.spent)}</b></span></span></button>
   <div class="grid4">${tl('route', 'New trip', 'નવી ટ્રીપ', ['tripForm'])}${tl('fuel', 'Expense', 'ખર્ચ', ['expForm'])}${tl('in', 'Received', 'જમા', ['recForm'])}${tl('hand', 'Advance', 'ઉપાડ', ['advForm'])}</div>
   ${start ? `<div class="cd"><b>Start in 3 steps</b><p class="note">Add your trucks, then your drivers, then your first trip.</p><div class="acts" style="margin-top:10px"><button class="btn p" type="button" ${go(['truckForm'])}>${A.ic('truck')} Add a truck</button><button class="btn" type="button" onclick="App.demo.load()">Try sample data</button></div></div>` : ''}
   ${A.backupNudge ? A.backupNudge() : ''}
@@ -50,18 +50,18 @@ A.views.trip = id => {
   A.hact(`<button class="ib" type="button" aria-label="Share trip" id="tshare">${A.ic('share')}</button><button class="ib" type="button" aria-label="Edit trip" ${go(['tripForm', t.id])}>${A.ic('edit')}</button>`);
   const lines = Object.entries(p.byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="ln"><span>${esc(k)}</span><span class="am neg">− ${A.money(v).replace('₹', '₹')}</span></div>`).join('');
   const recs = A.all('receipts').filter(r => r.tripId === t.id);
-  const bottom = t.status !== 'Delivered' ? `<button class="btn p" type="button" id="deliver">${A.ic('check')} Mark as delivered</button>`
+  const bottom = t.status !== 'Delivered' ? `<button class="btn p" type="button" id="deliver">${A.ic('check')} Mark as delivered${A.guIn('Mark as delivered')}</button>`
     : p.due > 0 ? `<button class="btn p" type="button" ${go(['recForm', '', { partyId: t.partyId, tripId: t.id, amount: p.due }])}>${A.ic('in')} Receive ${A.money(p.due)}</button>` : '';
   const html = `<div class="cd kv"><div><small>Party</small><b>${esc(party ? party.name : 'Not added')}</b></div><div><small>Bilty no.</small><b>${esc(t.lrNo || '—')}</b></div>
     <div><small>Truck</small><b>${esc(A.truckLabel(t))}</b></div><div><small>Driver</small><b>${esc(A.name('drivers', t.driverId) || '—')}</b></div>
     <div><small>Started</small><b>${A.fdate(t.date)}</b></div><div><small>Status</small>${t.status === 'Delivered' ? `<span class="pill n">Delivered${t.deliveredOn ? ' ' + A.sdate(t.deliveredOn) : ''}</span>` : '<span class="pill">On the way</span>'}</div>
     ${t.goods || t.weight ? `<div style="grid-column:1/-1"><small>Goods</small><b>${esc([t.goods, t.weight].filter(Boolean).join(', '))}</b></div>` : ''}</div>
-  ${A.sec('Trip hisaab' + (A.guOn() ? ' <span class="gu" style="display:inline" lang="gu">હિસાબ</span>' : ''))}
+  ${A.sec('Trip hisaab')}
   <div class="cd l"><div class="ln"><span>Freight</span><span class="am">${A.money(t.freight)}</span></div>${lines || '<div class="ln"><span class="mu">No expenses yet</span><span></span></div>'}
     <div class="ln t"><span>Trip profit</span><span class="am ${p.profit < 0 ? 'neg' : 'pos'}">${A.money(p.profit)}</span></div></div>
   <div class="cd l"><div class="ln"><span>Received from party</span><span class="am">${A.money(p.received)}</span></div>
     <div class="ln t"><span>${p.due > 0 ? 'Still to collect' : 'Fully received'}</span><span class="am ${p.due > 0 ? 'neg' : 'pos'}">${A.money(p.due)}</span></div></div>
-  <div class="grid2"><button class="btn" type="button" ${go(['expForm', '', { tripId: t.id, truckId: t.truckId, driverId: t.driverId }])}>${A.ic('fuel')} Add expense</button><button class="btn" type="button" ${go(['recForm', '', { partyId: t.partyId, tripId: t.id }])}>${A.ic('in')} Received</button></div>
+  <div class="grid2"><button class="btn" type="button" ${go(['expForm', '', { tripId: t.id, truckId: t.truckId, driverId: t.driverId }])}>${A.ic('fuel')} Add expense${A.guIn('Expense')}</button><button class="btn" type="button" ${go(['recForm', '', { partyId: t.partyId, tripId: t.id }])}>${A.ic('in')} Received${A.guIn('Received')}</button></div>
   ${p.exps.length ? A.sec(`Expenses (${p.exps.length})`) + `<div class="cd l">${p.exps.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(e => A.expRow(e)).join('')}</div>` : ''}
   ${recs.length || t.advance ? A.sec('Money received') + `<div class="cd l">${t.advance ? A.row({ icon: 'in', title: 'Advance at booking', sub: A.fdate(t.date), right: A.money(t.advance), to: ['tripForm', t.id] }) : ''}${recs.map(A.recRow).join('')}</div>` : ''}
   ${A.sec('Bilty and POD photos')}<div class="cd">${A.thumbs(t.files) || '<p class="note">No photos yet.</p>'}<button class="photo" type="button" id="addph" style="margin-top:10px;width:100%">${A.ic('cam')} Add bilty or POD photo</button></div>
@@ -86,8 +86,8 @@ A.views.money = () => {
   const parties = A.all('parties').map(p => [p, C.party(p.id)]).filter(x => x[1].due > 0).sort((a, b) => b[1].due - a[1].due);
   const drivers = A.all('drivers').map(d => [d, C.driver(d.id)]).filter(x => x[1].balance !== 0).sort((a, b) => Math.abs(b[1].balance) - Math.abs(a[1].balance));
   const pRow = ([p, P]) => { const age = P.oldest ? A.days(P.oldest.date) : 0; return A.row({ title: esc(p.name), sub: P.open.length ? `${P.open.length} trip${P.open.length > 1 ? 's' : ''} · ${age} days` : 'Earlier balance', right: A.money(P.due), rightCls: age > 30 ? 'neg' : '', to: ['party', p.id] }); };
-  return `<div class="grid2"><button type="button" class="cd" style="text-align:left" id="setbal"><span class="mu">Cash in hand${A.gu('રોકડ')}</span><span class="am" style="font-size:20px;display:block">${A.money(b.cash)}</span></button>
-    <button type="button" class="cd" style="text-align:left" id="setbal2"><span class="mu">Bank and UPI${A.gu('બેંક')}</span><span class="am" style="font-size:20px;display:block">${A.money(b.bank)}</span></button></div>
+  return `<div class="grid2"><button type="button" class="cd" style="text-align:left" id="setbal"><span class="mu">Cash in hand${A.guBelow('Cash in hand')}</span><span class="am" style="font-size:20px;display:block">${A.money(b.cash)}</span></button>
+    <button type="button" class="cd" style="text-align:left" id="setbal2"><span class="mu">Bank and UPI${A.guBelow('Bank and UPI')}</span><span class="am" style="font-size:20px;display:block">${A.money(b.bank)}</span></button></div>
   ${A.sec('To collect from parties · ' + A.money(C.toCollect()), A.secLink('All parties', ['parties']))}
   <div class="cd l">${parties.length ? parties.slice(0, 4).map(pRow).join('') : '<p class="note" style="padding:12px 0">Nothing to collect. Every party has paid.</p>'}</div>
   ${A.sec('Drivers', A.secLink('All drivers', ['drivers']))}
@@ -162,7 +162,7 @@ A.views.truck = id => {
   return `<div class="cd kv"><div><small>Model</small><b>${esc(t.model || '—')}</b></div><div><small>Driver</small><b>${esc(A.name('drivers', t.driverId) || '—')}</b></div>
     <div><small>Profit this month</small><b class="am ${m.profit < 0 ? 'neg' : ''}">${A.money(m.profit)}</b></div><div><small>Mileage</small><b class="am">${mil ? A.num(mil, 1) + ' km/l' : '—'}</b></div></div>
   ${run ? A.sec('On the way now') + A.tripCard(run) : ''}
-  ${A.sec('Papers' + (A.guOn() ? ' <span class="gu" style="display:inline" lang="gu">કાગળો</span>' : ''))}<div class="cd l">${A.PAPERS.map(k => { const p = C.paper(t, k); return A.row({ icon: 'doc', level: p.left != null && p.left <= 7 ? 'bad' : p.left != null && p.left <= 30 ? 'warn' : '', title: k, sub: p.expiry ? 'Valid till ' + A.fdate(p.expiry) : 'Tap to add the date and a photo', extra: paperTag(p), to: ['paper', id, k] }); }).join('')}</div>
+  ${A.sec('Papers')}<div class="cd l">${A.PAPERS.map(k => { const p = C.paper(t, k); return A.row({ icon: 'doc', level: p.left != null && p.left <= 7 ? 'bad' : p.left != null && p.left <= 30 ? 'warn' : '', title: k, sub: p.expiry ? 'Valid till ' + A.fdate(p.expiry) : 'Tap to add the date and a photo', extra: paperTag(p), to: ['paper', id, k] }); }).join('')}</div>
   ${A.sec('Recent trips', A.secLink('New trip', ['tripForm', '', { truckId: id }]))}${trips.length ? trips.map(A.tripCard).join('') : A.empty('route', 'No trips yet.')}
   ${A.sec('Recent expenses', A.secLink('Add', ['expForm', '', { truckId: id }]))}${exps.length ? `<div class="cd l">${exps.map(e => A.expRow(e)).join('')}</div>` : A.empty('fuel', 'No expenses yet.')}`;
 };
